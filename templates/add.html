@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+    <title>Input Form</title>
+</head>
+<body>
+    <div class="container">
+        <!-- Flash Messages (Success / Error Alerts) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- ADD USER CARD -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Add New Employee</h5>
+        <a href="/" class="btn btn-light btn-sm">Back to Dashboard</a>
+        <a href="/users" class="btn btn-light btn-sm fw-semibold">Users List</a>
+    </div>
+            <div class="card-body">
+                <form action="/add" method="POST">
+                    <div class="row g-3">
+                        <!-- Name -->
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="user_name" class="form-control" placeholder="e.g. Amit Das" required>
+                        </div>
+
+                        <!-- Employee ID -->
+                        <div class="col-md-6">
+                            <label class="form-label">Employee ID</label>
+                            <input type="text" name="emp_id" class="form-control" placeholder="e.g. EMP1042" required>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" name="email" class="form-control" placeholder="name@company.com" required>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="e.g. 9876543210" pattern="[0-9]{10}" title="Enter a 10-digit phone number" required>
+                        </div>
+
+                        <!-- Role Dropdown -->
+                        <div class="col-md-6">
+                            <label class="form-label">Role</label>
+                            <select name="role" class="form-select" required>
+                                <option value="" selected disabled>Select Role...</option>
+                                <option value="SIC">SIC</option>
+                                <option value="Engineer">Engineer</option>
+                                <option value="Tech">Tech</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary px-4">Save User</button>
+                        <button type="reset" class="btn btn-outline-secondary ms-2">Clear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% if name %}
+        <hr>
+        <h3>Submitted Details</h3>
+        <p>Name : {{name}}</p>
+        <p>EmpId : {{emp_id}}</p>
+        <p>Phone : {{phone}}</p>
+        <p>Email : {{email}}</p>
+        <p>Role : {{role}}</p>
+    {% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

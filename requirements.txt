@@ -1,0 +1,8 @@
+Flask
+pymongo
+python-dotenv
+gunicorn
+pandas
+yagmail
+dnspython
+openpyxl

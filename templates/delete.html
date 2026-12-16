@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Schedule | ShiftPulse</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #1e293b;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 460px;
+            background: #ffffff;
+            padding: 36px 32px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header-custom {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .card-header-custom h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .card-header-custom p {
+            font-size: 14px;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .warning-box {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-select {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 14px;
+            color: #0f172a;
+            background-color: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        .form-select:focus {
+            background-color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+        }
+
+        .btn-delete {
+            width: 100%;
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 8px;
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-delete:hover:not(:disabled) {
+            background: #b91c1c;
+        }
+
+        .btn-delete:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        .btn-delete:disabled {
+            background: #fca5a5;
+            cursor: not-allowed;
+        }
+
+        .btn-back {
+            width: 100%;
+            margin-top: 12px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            padding: 11px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .alert {
+            border-radius: 10px;
+            font-size: 14px;
+            padding: 12px 14px;
+        }
+    </style>
+
+    <script>
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted || performance.getEntriesByType("navigation")[0].type === "back_forward") {
+                document.querySelector("form").reset();
+            }
+        });
+
+        function confirmDeletion(event) {
+            const deptSelect = document.getElementById("department");
+            const selectedDept = deptSelect.value;
+
+            if (!selectedDept) {
+                event.preventDefault();
+                return false;
+            }
+
+            const confirmed = confirm(
+                `Are you sure you want to permanently delete the entire schedule for "${selectedDept}"? This action cannot be undone.`
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+                return false;
+            }
+
+            const btn = document.getElementById("deleteBtn");
+            btn.disabled = true;
+            btn.innerText = "Deleting...";
+            return true;
+        }
+    </script>
+</head>
+
+<body>
+
+<div class="form-card">
+
+    <div class="card-header-custom">
+        <h2>🗑️ Delete Department Schedule</h2>
+        <p>Select a department to remove its schedule data</p>
+        <a href="/" class="btn btn-primary btn-sm">Back to Dashboard</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} mb-3">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="warning-box">
+        <strong>Warning:</strong> Deleting a department schedule permanently erases all shift records for that department.
+    </div>
+
+    <form action="{{ url_for('delete_schedule') }}" method="post" onsubmit="return confirmDeletion(event)">
+
+        <!-- Department Dropdown fetched from MongoDB -->
+        <div class="mb-4">
+            <label for="department" class="form-label">Department Name</label>
+            <select class="form-select" id="department" name="department" required {{ 'disabled' if not departments }}>
+                {% if departments %}
+                    <option value="" disabled selected>-- Select Department --</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept }}">{{ dept }}</option>
+                    {% endfor %}
+                {% else %}
+                    <option value="" disabled selected>No departments found</option>
+                {% endif %}
+            </select>
+        </div>
+
+        <button type="submit" id="deleteBtn" class="btn-delete" {{ 'disabled' if not departments }}>
+            Delete Schedule
+        </button>
+        
+        
+
+    </form>
+
+
+</div>
+
+</body>
+</html>

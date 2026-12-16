@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shift Schedule | ShiftPulse</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+        }
+        .person-badge {
+            font-weight: 500;
+            font-size: 0.8rem;
+            padding: 0.4em 0.65em;
+            border-radius: 6px;
+            display: inline-block;
+            margin: 2px;
+        }
+        .shift-cell {
+            min-width: 170px;
+            position: relative;
+        }
+        .edit-cell-btn {
+            opacity: 0.35;
+            transition: opacity 0.15s ease;
+            font-size: 0.75rem;
+            padding: 2px 7px;
+        }
+        .shift-cell:hover .edit-cell-btn,
+        .edit-cell-btn:focus {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4 px-3 px-lg-5">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0 fw-bold text-dark">Shift Schedule</h4>
+                    <small class="text-muted">Click <strong>Edit</strong> on any cell to update assigned personnel</small>
+                </div>
+                <a href="/" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="text-nowrap px-3">Date</th>
+                                {% for shift in shifts %}
+                                <th class="text-center">{{ shift }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in schedule %}
+                            <tr>
+                                <td class="fw-semibold text-nowrap px-3 bg-white">{{ row.date }}</td>
+                                {% for shift in shifts %}
+                                {% set manpower = row.shifts.get(shift, []) %}
+                                <td class="shift-cell p-2">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div class="flex-grow-1">
+                                            {% if manpower %}
+                                                {% for person in manpower %}
+                                                <span class="badge person-badge text-wrap" data-person="{{ person }}">{{ person }}</span>
+                                                {% endfor %}
+                                            {% else %}
+                                                <span class="text-muted small fst-italic">-</span>
+                                            {% endif %}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline-secondary btn-sm edit-cell-btn flex-shrink-0"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editShiftModal"
+                                            data-date="{{ row.date }}"
+                                            data-shift="{{ shift }}"
+                                            data-people="{{ manpower | join(', ') }}"
+                                            title="Edit {{ shift }} on {{ row.date }}">
+                                            Edit
+                                        </button>
+                                    </div>
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="{{ (shifts|length) + 1 }}" class="text-center text-muted py-5">
+                                    No shift schedule available.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Shift Modal -->
+    <div class="modal fade" id="editShiftModal" tabindex="-1" aria-labelledby="editShiftModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <form action="{{ url_for('add') }}" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="editShiftModalLabel">Edit Shift Assignment</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- Hidden fields passed to Flask -->
+                        <input type="hidden" name="date" id="modalDateInput">
+                        <input type="hidden" name="shift" id="modalShiftInput">
+                        {% if department %}
+                        <input type="hidden" name="department" value="{{ department }}">
+                        {% endif %}
+
+                        <div class="mb-3 p-2 bg-light rounded border d-flex justify-content-between">
+                            <span><strong>Date:</strong> <span id="modalDateLabel"></span></span>
+                            <span><strong>Shift:</strong> <span id="modalShiftLabel"></span></span>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="modalPeopleInput" class="form-label fw-semibold">Assigned Employees</label>
+                            <textarea
+                                class="form-control"
+                                id="modalPeopleInput"
+                                name="people"
+                                rows="3"
+                                placeholder="Enter names separated by commas (e.g., Rahul, Amit, Sneha)"></textarea>
+                            <div class="form-text">
+                                Separate multiple names with commas. Leave empty to mark the shift as unassigned.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 1. Assign a consistent, distinct color palette to each employee name
+        const badgePalette = [
+            { bg: "#dbeafe", text: "#1e40af", border: "#93c5fd" }, // Blue
+            { bg: "#dcfce7", text: "#166534", border: "#86efac" }, // Green
+            { bg: "#fef3c7", text: "#92400e", border: "#fcd34d" }, // Amber
+            { bg: "#fce7f3", text: "#9d174d", border: "#f9a8d4" }, // Pink
+            { bg: "#e0e7ff", text: "#3730a3", border: "#a5b4fc" }, // Indigo
+            { bg: "#ccfbf1", text: "#115e59", border: "#5eead4" }, // Teal
+            { bg: "#ffedd5", text: "#9a3412", border: "#fdba74" }, // Orange
+            { bg: "#f3e8ff", text: "#6b21a8", border: "#d8b4fe" }, // Purple
+            { bg: "#ffe4e6", text: "#9f1239", border: "#fda4af" }, // Rose
+            { bg: "#cffafe", text: "#155e75", border: "#67e8f9" }  // Cyan
+        ];
+
+        function hashName(name) {
+            let hash = 0;
+            const clean = name.trim().toLowerCase();
+            for (let i = 0; i < clean.length; i++) {
+                hash = clean.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return Math.abs(hash);
+        }
+
+        document.querySelectorAll(".person-badge").forEach(badge => {
+            const name = badge.getAttribute("data-person") || "";
+            const color = badgePalette[hashName(name) % badgePalette.length];
+            badge.style.backgroundColor = color.bg;
+            badge.style.color = color.text;
+            badge.style.border = `1px solid ${color.border}`;
+        });
+
+        // 2. Populate the Edit Modal when an Edit button is clicked
+        const editModal = document.getElementById("editShiftModal");
+        editModal.addEventListener("show.bs.modal", event => {
+            const button = event.relatedTarget;
+            const date = button.getAttribute("data-date");
+            const shift = button.getAttribute("data-shift");
+            const people = button.getAttribute("data-people");
+
+            document.getElementById("modalDateInput").value = date;
+            document.getElementById("modalShiftInput").value = shift;
+            document.getElementById("modalDateLabel").textContent = date;
+            document.getElementById("modalShiftLabel").textContent = shift;
+            document.getElementById("modalPeopleInput").value = people;
+        });
+    </script>
+</body>
+</html>
