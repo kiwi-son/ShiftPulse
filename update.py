@@ -5,7 +5,7 @@ from pymongo import MongoClient
 from add import Add
 
 load_dotenv()
-client = MongoClient(os.getenv("Mongo_uri"))
+client = MongoClient(os.getenv("MONGO_URI"))
 
 db = client["Users"]
 

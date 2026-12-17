@@ -6,7 +6,7 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv() 
-MONGO_URI = os.getenv("Mongo_uri")
+MONGO_URI = os.getenv("MONGO_URI")
 
 
 # ================== TIMEZONE FIX ==================

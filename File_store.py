@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from pymongo import MongoClient
 
 load_dotenv()
-client = MongoClient(os.getenv("Mongo_uri"))
+client = MongoClient(os.getenv("MONGO_URI"))
 
 def get_shifts(dept):
     l=[]

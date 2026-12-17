@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from pymongo import MongoClient
 
 load_dotenv()
-client = MongoClient(os.getenv("Mongo_uri"))
+client = MongoClient(os.getenv("MONGO_URI"))
 
 db = client["Users"]
 print(db.list_collection_names())
