@@ -10,11 +10,8 @@ db_dept= client["Department"]
 
 
 def del_schedule(dept):
-    dept="NCU-AU INST"
     coll = db_dept[dept]
-
     l=[]
-
     for doc in coll.find():
         l.append(doc.get('shift'))
 
