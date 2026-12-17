@@ -18,6 +18,8 @@ def get_shifts(dept):
 def get_dept():
     return client['Department'].list_collection_names()
 
+def get_schedule():
+    pass
 
 def shift_storing(file, dept):
     db=client['Department'] #shifts 

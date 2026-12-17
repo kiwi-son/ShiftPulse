@@ -6,7 +6,7 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv() 
-MONGO_URI = os.getenv("MONGO_URI")
+MONGO_URI = os.getenv("Mongo_uri")
 
 
 # ================== TIMEZONE FIX ==================
@@ -19,7 +19,6 @@ end = start_day + timedelta(days=1)
 dt = now  # for message
 # ================== DB CONNECTION ==================
 client = MongoClient(MONGO_URI)
-
 db_shifts=client['Department']
 db_schedule=client['Schedule']
 db_users = client['Users']
