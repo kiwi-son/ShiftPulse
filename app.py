@@ -22,18 +22,16 @@ def upload():
     if request.method == "POST":
         selected_dept = request.form.get("department")
         uploaded_file = request.files.get("file")
-
         shift_storing(uploaded_file, selected_dept)
+
         if not selected_dept:
             flash("Please select a department.", "danger")
             return redirect(url_for("upload"))
 
         if not uploaded_file or uploaded_file.filename == "":
             flash("Please choose a file to upload.", "danger")
-            return redirect(url_for("upload"))
-
-        
-
+            return redirect(url_for("upload"))  
+         
         flash(f"File uploaded successfully for {selected_dept}!", "success")
         return redirect(url_for("upload"))
 
@@ -47,11 +45,6 @@ def delete_schedule():
             if not selected_dept:
                 flash("Please select a department.", "danger")
                 return redirect(url_for("upload"))
-
-            
-
-            # Process your file and tag records with selected_dept
-            # ...
 
             flash(f"{selected_dept} Shift Schedule Deleted !", "danger")
             return redirect(url_for("delete_schedule"))
@@ -87,7 +80,6 @@ def add():
 @app.route("/users", methods=["GET"])
 def users_list():
     users = view()
-    print(users)
     return render_template("view.html", users=users)
 
 @app.route("/schedule")

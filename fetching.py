@@ -49,17 +49,13 @@ for i in range(0, len(l)):
         "date": {
             "$gte": start_day,
             "$lt": end
-        }
+        },
+        "sent": False
     })
     
-    doc.delete_many({
-        "date": {
-            "$lte": start_day
-        }
-    })
+    doc.update_one({"_id": ans["_id"]}, {"$set": {"sent": True}})
 
     manpower= ans.get('manpower') or []
-    print(manpower)
     for in_charge in users_sic.find():
         if in_charge.get('Name') in manpower:
             sic.append(in_charge.get('Name'))

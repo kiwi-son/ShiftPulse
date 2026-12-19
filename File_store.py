@@ -63,6 +63,7 @@ def shift_storing(file, dept):
             data={
             "date": datetime(dt.year, dt.month, j),
             "manpower": manpower, #manpower is a list
+            "sent": False
             }
 
             coll.insert_one(data) 

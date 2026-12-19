@@ -14,6 +14,6 @@ def view():
         for doc in db[col].find():
             doc["Role"]=col
             l.append(doc)
-
+    
     return l
 
