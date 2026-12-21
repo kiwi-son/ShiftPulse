@@ -53,6 +53,9 @@ for i in range(0, len(l)):
         "sent": False
     })
     
+    if ans is None:
+        continue
+
     doc.update_one({"_id": ans["_id"]}, {"$set": {"sent": True}})
 
     manpower= ans.get('manpower') or []
