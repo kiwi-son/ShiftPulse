@@ -1,16 +1,7 @@
-import os
-from dotenv import load_dotenv
-from pymongo import MongoClient
-
-load_dotenv()
-client = MongoClient(os.getenv("MONGO_URI"))
-
-db = client["Schedule"]
-db_dept= client["Department"]
-
+from db import department_db as db
 
 def del_schedule(dept):
-    coll = db_dept[dept]
+    coll = db[dept]
     l=[]
     for doc in coll.find():
         l.append(doc.get('shift'))

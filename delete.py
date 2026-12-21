@@ -1,12 +1,5 @@
 from bson.objectid import ObjectId
-import os
-from dotenv import load_dotenv
-from pymongo import MongoClient
-
-load_dotenv()
-client = MongoClient(os.getenv("MONGO_URI"))
-
-db = client["Users"]
+from db import users_db as db
 
 id=None
 Role=None

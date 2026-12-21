@@ -1,13 +1,6 @@
 from bson.objectid import ObjectId
-import os
-from dotenv import load_dotenv
-from pymongo import MongoClient
+from db import users_db as db
 from add import Add
-
-load_dotenv()
-client = MongoClient(os.getenv("MONGO_URI"))
-
-db = client["Users"]
 
 def update(userid, role, Name, EmpId, Email, Phone, Role):
     if role == Role:
