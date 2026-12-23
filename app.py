@@ -4,7 +4,7 @@ from view import view
 from delete import delete
 from update import update
 from del_schedule import del_schedule
-from File_store import shift_storing, get_dept, get_schedule
+from File_store import shift_storing, get_dept, get_schedule, schedule_exists
 
 
 
@@ -31,7 +31,13 @@ def upload():
         if not uploaded_file or uploaded_file.filename == "":
             flash("Please choose a file to upload.", "danger")
             return redirect(url_for("upload"))  
-         
+        if schedule_exists(selected_dept):
+            flash(
+                f"A schedule already exists for {selected_dept}. "
+                "Delete it first, then upload the new one.",
+                "danger",
+            )
+            return redirect(url_for("delete_schedule"))
         flash(f"File uploaded successfully for {selected_dept}!", "success")
         return redirect(url_for("upload"))
 

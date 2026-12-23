@@ -181,7 +181,6 @@
     <div class="card-header-custom">
         <h2>🗑️ Delete Department Schedule</h2>
         <p>Select a department to remove its schedule data</p>
-        <a href="/" class="btn btn-primary btn-sm">Back to Dashboard</a>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -222,7 +221,7 @@
         
 
     </form>
-
+    <a href="{{ url_for('home') }}" class="btn-back">← Back to Dashboard</a>
 
 </div>
 

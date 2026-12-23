@@ -2,11 +2,10 @@ from db import department_db as db
 
 def del_schedule(dept):
     coll = db[dept]
-    l=[]
+    shift_name=[]
     for doc in coll.find():
-        l.append(doc.get('shift'))
+        shift_name.append(doc.get('shift'))
 
-    print(l)
     for collection_name in db.list_collection_names():
-        if collection_name in l:
+        if collection_name in shift_name:
             db.drop_collection(collection_name)

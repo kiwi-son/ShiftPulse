@@ -68,7 +68,14 @@ def shift_storing(file, dept):
 
             coll.insert_one(data) 
 
-get_schedule()
+def schedule_exists(dept):
+    db=client["Schedule"]
+    existing = db.list_collection_names()
+    for shift in get_shifts(dept):
+        if shift in existing and db[shift].find_one():
+            return True
+    return False
+
             
 
 
